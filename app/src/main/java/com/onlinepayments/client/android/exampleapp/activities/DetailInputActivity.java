@@ -237,6 +237,7 @@ public class DetailInputActivity extends ShoppingCartActivity {
         // put shopping cart and payment request inside the intent
         paymentResultIntent.putExtra(Constants.INTENT_SHOPPINGCART, shoppingCart);
         paymentResultIntent.putExtra(Constants.INTENT_PAYMENT_CONTEXT, paymentContext);
+        paymentResultIntent.putExtra(Constants.INTENT_ENCRYPTED_FIELDS_DATA, encryptedPaymentRequest.getEncryptedCustomerInput());
 
         startActivity(paymentResultIntent);
     }

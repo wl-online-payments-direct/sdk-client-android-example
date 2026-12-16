@@ -75,11 +75,13 @@ public class RenderDate implements RenderInputFieldInterface {
             for (AccountOnFileAttribute attribute : AttributeUtil.getAttributes(inputDataPersister.getAccountOnFile())) {
                 if (attribute.getKey().equals(field.getId())) {
                     String date = attribute.getValue();
-                    setDateFromString(datePicker, date, listener);
-                }
+                    if (!date.isEmpty()) {
+                        setDateFromString(datePicker, date, listener);
+                    }
 
-                if (!accountOnFile.isWritable(attribute.getKey())) {
-                    datePicker.setEnabled(false);
+                    if (!accountOnFile.isWritable(attribute.getKey())) {
+                        datePicker.setEnabled(false);
+                    }
                 }
             }
         }

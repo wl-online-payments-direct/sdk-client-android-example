@@ -49,7 +49,7 @@ android {
 }
 
 dependencies {
-    implementation('com.worldline-solutions:sdk-client-android:5.0.1')
+    implementation('com.worldline-solutions:sdk-client-android:5.2.1')
     implementation('androidx.appcompat:appcompat:1.7.1')
     implementation('com.google.android.material:material:1.13.0')
     implementation('com.google.code.gson:gson:2.13.2')

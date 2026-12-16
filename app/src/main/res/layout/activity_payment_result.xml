@@ -36,9 +36,82 @@
 		        android:layout_width="wrap_content"
 		        android:layout_height="wrap_content"
 		        android:textSize="15sp"/>
+
+			<LinearLayout
+				android:id="@+id/payment_result_encrypted_fields_data_section"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginLeft="20dp"
+				android:layout_marginRight="20dp"
+				android:orientation="vertical"
+				android:visibility="gone">
+
+				<TextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginBottom="10dp"
+					android:text="@string/app_result_explanationText"
+					android:textSize="15sp"/>
+
+				<TextView
+					android:id="@+id/payment_result_show_encrypted_fields_data"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginBottom="10dp"
+					android:background="?android:attr/selectableItemBackground"
+					android:clickable="true"
+					android:focusable="true"
+					android:text="@string/app_result_showEncryptedFieldsData"
+					android:textColor="@color/normal_button_color_gradient_1"
+					android:textSize="15sp"/>
+
+				<LinearLayout
+					android:id="@+id/payment_result_encrypted_fields_data_container"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:orientation="vertical"
+					android:visibility="gone">
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:text="@string/app_result_encryptedFieldsDataTitle"
+						android:textSize="15sp"
+						android:textStyle="bold"/>
+
+					<TextView
+						android:id="@+id/payment_result_encrypted_fields_data"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="8dp"
+						android:textIsSelectable="true"
+						android:textSize="11sp"/>
+
+					<Button
+						android:id="@+id/payment_result_copy_encrypted_fields_data"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_gravity="end"
+						android:layout_marginTop="10dp"
+						android:text="@string/app_result_copyEncryptedFieldsDataToClipboard"
+						android:textSize="14sp"/>
+				</LinearLayout>
+			</LinearLayout>
 		</LinearLayout>
 
 	</ScrollView>
+
+	<Button
+		android:id="@+id/payment_result_return_to_start"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_margin="10dp"
+		android:background="@drawable/active_button_background"
+		android:text="@string/app_result_returnToStart"
+		android:textAllCaps="false"
+		android:textColor="#FFFFFF"
+		android:textSize="20sp"
+		android:textStyle="bold"/>
 
 	<include layout="@layout/activity_footer"
 		android:layout_height="wrap_content"

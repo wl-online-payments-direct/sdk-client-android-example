@@ -15,6 +15,11 @@
 	<string name="app_result_failed_bodyText">We have not been able to process your payment. To continue with this purchase please select an alternative payment method.</string>
 	<string name="app_result_success_title">Your payment status</string>
 	<string name="app_result_success_bodyText">Your payment is successful.</string>
+	<string name="app_result_explanationText">Tap below to copy the encrypted data that must be used in the Create Payment request.</string>
+	<string name="app_result_showEncryptedFieldsData">Show encrypted fields data</string>
+	<string name="app_result_encryptedFieldsDataTitle">Encrypted fields data:</string>
+	<string name="app_result_copyEncryptedFieldsDataToClipboard">Copy to clipboard</string>
+	<string name="app_result_returnToStart">Return to start</string>
 
 	<!-- Payment Configuration -->
 	<string name="introduction">To process a payment using the services provided by the Online Payments platform, the following information must be provided by a merchant. \n\nAfter providing the information requested below, this example app can process a payment.</string>

@@ -71,7 +71,9 @@ public class RenderList implements RenderInputFieldInterface, AdapterView.OnItem
             for (AccountOnFileAttribute attribute : AttributeUtil.getAttributes(inputDataPersister.getAccountOnFile())) {
                 if (attribute.getKey().equals(field.getId())) {
                     int spinnerPosition = dataAdapter.getPosition(attribute.getValue());
-                    spinner.setSelection(spinnerPosition);
+                    if (spinnerPosition >= 0) {
+                        spinner.setSelection(spinnerPosition);
+                    }
 
                     if (!inputDataPersister.getAccountOnFile().isWritable(attribute.getKey())) {
                         spinner.setEnabled(false);

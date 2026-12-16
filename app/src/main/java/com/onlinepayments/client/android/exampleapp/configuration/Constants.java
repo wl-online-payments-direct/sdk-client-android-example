@@ -17,7 +17,7 @@ public class Constants {
      * Application Identifier, used for identifying the application in network calls
      **/
     public static String APPLICATION_IDENTIFIER =
-        "OnlinePayments Android Java Example Application/v2.4.2";
+        "OnlinePayments Android Java Example Application/v2.4.3";
 
     /**
      * Intent data keys
@@ -27,6 +27,7 @@ public class Constants {
     public final static String INTENT_SELECTED_ITEM = "selected_item";
     public final static String INTENT_SELECTED_ACCOUNT_ON_FILE = "selected_account_on_file";
     public final static String INTENT_ERRORMESSAGE = "errorMessage";
+    public final static String INTENT_ENCRYPTED_FIELDS_DATA = "encryptedFieldsData";
 
     /**
      * Bundle data keys

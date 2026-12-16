@@ -30,7 +30,7 @@ public class AttributeUtil {
         }
 
         attributes.addAll(accountOnFile.getWritableAttributes());
-        attributes.addAll(accountOnFile.getRequiredAttributes());
+        attributes.addAll(accountOnFile.getReadOnlyAttributes());
 
         return attributes;
     }
