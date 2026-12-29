@@ -17,7 +17,7 @@ public class Constants {
      * Application Identifier, used for identifying the application in network calls
      **/
     public static String APPLICATION_IDENTIFIER =
-        "OnlinePayments Android Java Example Application/v2.4.3";
+        "OnlinePayments Android Java Example Application/v2.5.0";
 
     /**
      * Intent data keys
@@ -56,6 +56,5 @@ public class Constants {
      * Google Pay
      **/
     public static final int PAYMENTPRODUCTID_GOOGLEPAY = 320;
-    public static final int GOOGLE_API_VERSION = 2;
     public final static String GOOGLE_PAY_TOKEN_FIELD_ID = "encryptedPaymentData";
 }

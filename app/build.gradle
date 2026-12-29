@@ -45,11 +45,14 @@ android {
         debug {
             buildConfigField "Boolean", "LOGGING_ENABLED", 'true'
         }
+        release {
+            buildConfigField "Boolean", "LOGGING_ENABLED", 'false'
+        }
     }
 }
 
 dependencies {
-    implementation('com.worldline-solutions:sdk-client-android:5.2.1')
+    implementation('com.worldline-solutions:sdk-client-android:5.3.0')
     implementation('androidx.appcompat:appcompat:1.7.1')
     implementation('com.google.android.material:material:1.13.0')
     implementation('com.google.code.gson:gson:2.13.2')
@@ -57,9 +60,6 @@ dependencies {
     // The following dependency will be removed in the future, so its version can be ignored.
     //noinspection GradleDependency
     implementation('org.apache.commons:commons-lang3:3.19.0')
-
-    // Google pay
-    implementation('com.google.android.gms:play-services-wallet:19.5.0')
 
     // Allow Multidex
     implementation('androidx.multidex:multidex:2.0.1')

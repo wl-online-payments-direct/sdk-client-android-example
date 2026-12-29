@@ -71,6 +71,13 @@ public class DetailInputActivity extends ShoppingCartActivity {
 
         fieldView = new DetailInputViewImpl(this, R.id.detail_input_view_layout_fields_and_buttons);
 
+        // The sdk is lost when Android stops the app in the background. Go back to the payment product
+        // selection, which initializes it again.
+        if (!SdkManager.isInitialized()) {
+            finish();
+            return;
+        }
+
         loadIntentData();
 
         inputDataPersister = new InputDataPersister(paymentProduct);
@@ -89,12 +96,7 @@ public class DetailInputActivity extends ShoppingCartActivity {
 
     private void loadIntentData() {
         Intent intent = getIntent();
-        try {
-            sdk = SdkManager.getSdk();
-        } catch (IllegalStateException e) {
-            throw new IllegalStateException(
-                "Sdk was not initialized. Be sure to call SdkManager.initSdk() before launching this activity.");
-        }
+        sdk = SdkManager.getSdk();
 
         paymentProduct =
             (PaymentProduct) intent.getSerializableExtra(Constants.INTENT_SELECTED_ITEM);

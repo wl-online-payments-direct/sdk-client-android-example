@@ -12,7 +12,6 @@
 
 package com.onlinepayments.client.android.exampleapp.activities;
 
-import static com.onlinepayments.client.android.exampleapp.configuration.Constants.GOOGLE_PAY_TOKEN_FIELD_ID;
 import static com.onlinepayments.client.android.exampleapp.configuration.Constants.PAYMENTPRODUCTID_GOOGLEPAY;
 
 import android.content.DialogInterface;
@@ -24,14 +23,11 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
-import com.google.android.gms.common.api.Status;
-import com.google.android.gms.wallet.AutoResolveHelper;
-import com.google.android.gms.wallet.PaymentData;
+import com.onlinepayments.client.android.exampleapp.BuildConfig;
 import com.onlinepayments.client.android.exampleapp.R;
 import com.onlinepayments.client.android.exampleapp.configuration.CheckCommunication;
 import com.onlinepayments.client.android.exampleapp.configuration.Constants;
 import com.onlinepayments.client.android.exampleapp.model.ShoppingCart;
-import com.onlinepayments.client.android.exampleapp.util.GooglePay;
 import com.onlinepayments.client.android.exampleapp.util.SdkManager;
 import com.onlinepayments.client.android.exampleapp.view.selectionview.ProductSelectionView;
 import com.onlinepayments.client.android.exampleapp.view.selectionview.ProductSelectionViewImpl;
@@ -41,14 +37,9 @@ import com.onlinepayments.sdk.client.android.domain.exceptions.SdkException;
 import com.onlinepayments.sdk.client.android.domain.paymentProduct.BasicPaymentProduct;
 import com.onlinepayments.sdk.client.android.domain.paymentProduct.BasicPaymentProducts;
 import com.onlinepayments.sdk.client.android.domain.paymentProduct.PaymentProduct;
-import com.onlinepayments.sdk.client.android.domain.paymentRequest.EncryptedRequest;
-import com.onlinepayments.sdk.client.android.domain.paymentRequest.PaymentRequest;
 import com.onlinepayments.sdk.client.android.facade.OnlinePaymentsSdk;
 import com.onlinepayments.sdk.client.android.facade.listeners.BasicPaymentProductsResponseListener;
 import com.onlinepayments.sdk.client.android.facade.listeners.PaymentProductResponseListener;
-import com.onlinepayments.sdk.client.android.facade.listeners.PaymentRequestPreparedListener;
-
-import org.json.JSONObject;
 
 import java.security.InvalidParameterException;
 import java.util.Objects;
@@ -60,8 +51,6 @@ public class PaymentProductSelectionActivity extends ShoppingCartActivity implem
     DialogInterface.OnClickListener {
 
     private static final String TAG = PaymentProductSelectionActivity.class.getName();
-
-    private static final int LOAD_PAYMENT_DATA_REQUEST_CODE = 42;
 
     // The view belonging to this activity
     private ProductSelectionView selectionView;
@@ -82,7 +71,6 @@ public class PaymentProductSelectionActivity extends ShoppingCartActivity implem
 
     // Variables required to retrieve the payment items that are available for payment
     private PaymentContextWithAmount paymentContext;
-    private PaymentProduct paymentProduct;
 
     // Loaded payment product and selected Account On File information
     private BasicPaymentProducts basicPaymentProducts;
@@ -92,7 +80,6 @@ public class PaymentProductSelectionActivity extends ShoppingCartActivity implem
         new PaymentProductResponseListener() {
             @Override
             public void onSuccess(@NonNull PaymentProduct paymentProduct) {
-                PaymentProductSelectionActivity.this.paymentProduct = paymentProduct;
                 handlePaymentProductCallBack(paymentProduct);
             }
 
@@ -123,18 +110,17 @@ public class PaymentProductSelectionActivity extends ShoppingCartActivity implem
             initializeSavedInstanceStateData(savedInstanceState);
         }
 
-        if (basicPaymentProducts == null) {
+        if (basicPaymentProducts != null && SdkManager.isInitialized()) {
+            // The activity was recreated, for example after a rotation, so reuse the existing sdk
+            sdk = SdkManager.getSdk();
+        } else {
             try {
                 /*
                  Instantiate the Sdk.
-                 This session has logging enabled, meaning that requests made to the server and
-                 responses received from the server will be logged.
-                 By default, logging is disabled.
-                 Logging can also be enabled or disabled at a later stage by calling
-                 `session.setLoggingEnabled(Boolean)`.
-                 Logging should be disabled in production.
-                 To ensure that - for example - logging is enabled in debug and disabled in release,
-                 you can use a build property whose value depends on the build variant of your app.
+                 When logging is enabled, requests made to the server and responses received from
+                 the server will be logged.
+                 Logging should be disabled in production. That is why a build property is used here:
+                 logging is enabled in the debug build and disabled in the release build of this app.
                  */
                 sdk = SdkManager.initSdk(
                     clientSessionId,
@@ -143,8 +129,7 @@ public class PaymentProductSelectionActivity extends ShoppingCartActivity implem
                     assetUrl,
                     environmentIsProduction,
                     Constants.APPLICATION_IDENTIFIER,
-                    //                    BuildConfig.LOGGING_ENABLED,
-                    false,
+                    BuildConfig.LOGGING_ENABLED,
                     this
                 );
             } catch (InvalidParameterException e) {
@@ -152,7 +137,9 @@ public class PaymentProductSelectionActivity extends ShoppingCartActivity implem
                 selectionView.showTechnicalErrorDialog(this);
                 return;
             }
+        }
 
+        if (basicPaymentProducts == null) {
             selectionView.showLoadingIndicator();
 
             sdk.getBasicPaymentProducts(
@@ -244,7 +231,7 @@ public class PaymentProductSelectionActivity extends ShoppingCartActivity implem
             // Google pay requires a different flow even though it has fields. The fields should
             // not be shown to the user, but they will be filled after the user has completed the
             // Google pay flow.
-            startGooglePay(paymentProduct);
+            startGooglePay();
         } else if (paymentProduct.getFields().isEmpty()) {
             // For payment products that do not have fields configured other actions are required to
             // complete the payment. These actions may be a redirect to an external payment products'
@@ -258,19 +245,20 @@ public class PaymentProductSelectionActivity extends ShoppingCartActivity implem
         }
     }
 
-    private void startGooglePay(PaymentProduct paymentProduct) {
+    private void startGooglePay() {
         if (!merchantId.isEmpty() && !merchantName.isEmpty()) {
-            GooglePay googlePay =
-                new GooglePay(this, paymentContext, paymentProduct, merchantId, merchantName);
-            googlePay.start(environmentIsProduction);
+            Intent googlePayIntent = new Intent(this, GooglePayActivity.class);
+            googlePayIntent.putExtra(Constants.MERCHANT_MERCHANT_IDENTIFIER, merchantId);
+            googlePayIntent.putExtra(Constants.MERCHANT_NAME, merchantName);
+            startNextActivity(googlePayIntent);
         } else {
             Toast.makeText(
                 this,
                 "MerchantId & MerchantName cannot be empty when you want to use GooglePay",
                 Toast.LENGTH_LONG
             ).show();
+            selectionView.hideLoadingIndicator();
         }
-        selectionView.hideLoadingIndicator();
     }
 
     private void determineAndStartDetailInputActivity(PaymentProduct paymentProduct) {
@@ -301,110 +289,6 @@ public class PaymentProductSelectionActivity extends ShoppingCartActivity implem
         // Start the intent
         startActivity(detailInputActivityIntent);
         selectionView.hideLoadingIndicator();
-    }
-
-    // Handle the result returned by the Google Pay client. In case the payment is successful,
-    // the payment result page is loaded.
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        selectionView.showLoadingIndicator();
-        // value passed in AutoResolveHelper
-        if (requestCode == LOAD_PAYMENT_DATA_REQUEST_CODE) {
-            switch (resultCode) {
-                case RESULT_OK:
-                    PaymentData paymentData = PaymentData.getFromIntent(data);
-                    assert paymentData != null;
-                    String paymentDataJSONString = paymentData.toJson();
-
-                    try {
-                        JSONObject paymentDataJSON = new JSONObject(paymentDataJSONString);
-
-                        JSONObject paymentMethodData =
-                            paymentDataJSON.getJSONObject("paymentMethodData");
-                        JSONObject tokenizationData =
-                            paymentMethodData.getJSONObject("tokenizationData");
-                        String unformattedGooglePayToken = tokenizationData.getString("token");
-
-                        // Token needs to be formatted when using it to create a payment with mobilePaymentMethodSpecificInput.encryptedPaymentData
-                        String formattedGooglePayToken =
-                            JSONObject.quote(unformattedGooglePayToken);
-
-                        PaymentRequest paymentRequest =
-                            new PaymentRequest(paymentProduct, null, false);
-                        paymentRequest.setValue(GOOGLE_PAY_TOKEN_FIELD_ID, formattedGooglePayToken);
-                        paymentRequest.validate();
-
-                        sdk.encryptPaymentRequest(
-                            paymentRequest, new PaymentRequestPreparedListener() {
-                                @Override
-                                public void onSuccess(EncryptedRequest encryptedRequest) {
-                                    handlePreparedPaymentRequest(encryptedRequest);
-                                }
-
-                                @Override
-                                public void onFailure(@NonNull SdkException e) {
-                                    Log.e(
-                                        TAG,
-                                        "Could not prepare Payment Request due to exception: " + e.getMessage()
-                                    );
-                                    handleApiErrorOrException();
-                                }
-                            }
-                        );
-                    } catch (Exception e) {
-                        Log.e(
-                            TAG,
-                            "Could not parse malformed JSON: \"" + paymentDataJSONString + "\""
-                        );
-                    }
-
-                    break;
-                case RESULT_CANCELED:
-                    Log.i(TAG, "Google Pay payment was cancelled");
-                    selectionView.hideLoadingIndicator();
-                    break;
-                case AutoResolveHelper.RESULT_ERROR:
-                    Status status = AutoResolveHelper.getStatusFromIntent(data);
-                    Log.e(
-                        TAG,
-                        "Something went wrong whilst making a Google Pay payment; errorCode: " + status
-                    );
-                    selectionView.hideLoadingIndicator();
-                    selectionView.showTechnicalErrorDialog(this);
-                    break;
-                default:
-                    selectionView.hideLoadingIndicator();
-                    selectionView.showTechnicalErrorDialog(this);
-                    Log.e(TAG, "Something went wrong whilst making a Google Pay payment");
-            }
-        }
-    }
-
-    /**
-     * @noinspection unused
-     */
-    public void handlePreparedPaymentRequest(EncryptedRequest encryptedRequest) {
-        // Send the PreparedPaymentRequest to the merchant server, this contains a blob of encrypted values + base64encoded metadata
-        //
-        // Depending on the response from the merchant server, redirect to one of the following pages:
-        //
-        // - Successful page if the payment is done
-        // - Unsuccessful page when the payment result is unsuccessful, you must supply a paymentProductId and an errorCode which will be translated
-        // - Web view page to show an instructions page, or to go to a third party payment page
-        //
-        // Successful and Unsuccessful results have to be redirected to PaymentResultActivity
-
-        selectionView.hideLoadingIndicator();
-
-        // When the the payment result has come back, go to the successful/unsuccessful page:
-        Intent paymentResultIntent = new Intent(this, PaymentResultActivity.class);
-
-        // put shopping cart and payment request inside the intent
-        paymentResultIntent.putExtra(Constants.INTENT_SHOPPINGCART, shoppingCart);
-        paymentResultIntent.putExtra(Constants.INTENT_PAYMENT_CONTEXT, paymentContext);
-
-        startActivity(paymentResultIntent);
     }
 
     @Override

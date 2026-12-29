@@ -65,6 +65,10 @@ public class SdkManager {
         return instance.sdk;
     }
 
+    public static boolean isInitialized() {
+        return instance != null;
+    }
+
     public static OnlinePaymentsSdk getSdk() {
         if (instance == null) {
             throw new IllegalStateException("SdkManager is not initialized");

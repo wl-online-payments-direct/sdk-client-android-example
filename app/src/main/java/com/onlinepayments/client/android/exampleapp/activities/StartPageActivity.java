@@ -160,6 +160,11 @@ public class StartPageActivity extends Activity {
         // prefill country and currency
         Locale locale = Locale.getDefault();
         countryCodeEditText.setText(locale.getCountry());
-        currencyCodeEditText.setText(Currency.getInstance(locale).toString());
+
+        try {
+            currencyCodeEditText.setText(Currency.getInstance(locale).getCurrencyCode());
+        } catch (IllegalArgumentException e) {
+            // The device locale has no valid country, so the user has to enter the currency code
+        }
     }
 }

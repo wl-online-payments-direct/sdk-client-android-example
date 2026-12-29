@@ -21,6 +21,10 @@
 	<string name="app_result_copyEncryptedFieldsDataToClipboard">Copy to clipboard</string>
 	<string name="app_result_returnToStart">Return to start</string>
 
+	<!-- Google Pay -->
+	<string name="google_pay_amount_to_pay">Amount to pay: %1$s</string>
+	<string name="google_pay_not_available">Google Pay is not available.</string>
+
 	<!-- Payment Configuration -->
 	<string name="introduction">To process a payment using the services provided by the Online Payments platform, the following information must be provided by a merchant. \n\nAfter providing the information requested below, this example app can process a payment.</string>
 	<string name="clientSessionIdentifierLabel">Client Session Identifier:</string>

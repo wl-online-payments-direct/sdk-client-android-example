@@ -181,8 +181,15 @@ public class DetailInputActivityCreditCards extends DetailInputActivity implemen
                 final List<BasicPaymentProduct> paymentProductsAllowedInContext =
                     new ArrayList<>(4);
 
-                // Counter
-                final AtomicInteger count = new AtomicInteger(coBrands.size());
+                // Count only the allowed co-brands, as only those are retrieved below
+                int allowedCoBrandCount = 0;
+                for (IinDetail iinDetail : coBrands) {
+                    if (Boolean.TRUE.equals(iinDetail.isAllowedInContext())) {
+                        allowedCoBrandCount++;
+                    }
+                }
+
+                final AtomicInteger count = new AtomicInteger(allowedCoBrandCount);
                 // Add the allowed paymentProducts to the list
                 for (IinDetail iinDetail : coBrands) {
                     if (Boolean.TRUE.equals(iinDetail.isAllowedInContext())) {
